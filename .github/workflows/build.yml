@@ -13,19 +13,13 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Tum Uygulama Dosyalarini Otomatik Olustur
+      - name: Dosyalari Temizle ve Olustur
         run: |
+          rm -rf app
           mkdir -p app/src/main/java/com/kayarcik/koyu
           echo "android.useAndroidX=true" > gradle.properties
-          cat << 'EOF' > settings.gradle
-          pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
-          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }
-          rootProject.name = "KayarcikKoyu"
-          include ':app'
-          EOF
-          cat << 'EOF' > build.gradle
-          plugins { id 'com.android.application' version '8.2.2' apply false }
-          EOF
+          printf 'pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }\nrootProject.name = "KayarcikKoyu"\ninclude ":app"\n' > settings.gradle
+          printf 'plugins { id "com.android.application" version "8.2.2" apply false }\n' > build.gradle
           cat << 'EOF' > app/build.gradle
           plugins { id 'com.android.application' }
           android {
@@ -45,7 +39,7 @@ jobs:
           <manifest xmlns:android="http://android.com">
               <uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-              <application android:allowBackup="true" android:label="Kayarcık Köyü" android:usesCleartextTraffic="true" android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+              <application android:allowBackup="true" android:label="Kayarcik Koyu" android:usesCleartextTraffic="true" android:theme="@style/Theme.AppCompat.Light.NoActionBar">
                   <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN" />
