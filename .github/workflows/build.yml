@@ -3,7 +3,6 @@ on:
   push:
     branches: [ main, master ]
   workflow_dispatch:
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -13,143 +12,16 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Adim 1 Proje Dosyalari
+      - name: Derle
         run: |
-          rm -rf app
-          mkdir -p app/src/main/java/com/kayarcik/koyu
           echo "android.useAndroidX=true" > gradle.properties
           printf 'pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }\nrootProject.name = "KayarcikKoyu"\ninclude ":app"\n' > settings.gradle
           printf 'plugins { id "com.android.application" version "8.2.2" apply false }\n' > build.gradle
           echo "cGx1Z2lucyB7IGlkICdjb20uYW5kcm9pZC5hcHBsaWNhdGlvbicgfQphbmRyb2lkIHsKICAgIG5hbWVzcGFjZSAnY29tLmtheWFyY2lrLmtveXUnCiAgICBjb21waWxlU2RrIDM0CiAgICBkZWZhdWx0Q29uZmlnIHsgYXBwbGljYXRpb25JZCAiY29tLmtheWFyY2lrLmtveXUiOyBtaW5TZGsgMjQ7IHRhcmdldFNkayAzNDsgdmVyc2lvbkNvZGUgMjsgdmVyc2lvbk5hbWUgIjIuMCIgfQogICAgYnVpbGRUeXBlcyB7IHJlbGVhc2UgeyBtaW5pZnlFbmFibGVkIGZhbHNlIH0gfQogICAgY29tcGlsZU9wdGlvbnMgeyBzb3VyY2VDb21wYXRpYmlsaXR5IEphdmFWZXJzaW9uLlZFUlNJT05fMTc7IHRhcmdldENvbXBhdGliaWxpdHkgSmF2YVZlcnNpb24uVkVSU0lPTl8xNyB9Cn0KZGVwZW5kZW5jaWVzIHsKICAgIGltcGxlbWVudGF0aW9uICdhbmRyb2lkeC5hcHBjb21wYXQ6YXBwY29tcGF0OjEuNi4xJwogICAgaW1wbGVtZW50YXRpb24gJ2FuZHJvaWR4LnN3aXBlcmVmcmVzaGxheW91dDpzd2lwZXJlZnJlc2hsYXlvdXQ6MS4xLjAnCn0K" | base64 -d > app/build.gradle
           echo "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPG1hbmlmZXN0IHhtbG5zOmFuZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCI+CiAgICA8dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5wZXJtaXNzaW9uLklOVEVSTkVUIiAvPgogICAgPHVzZXMtcGVybWlzc2lvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQucGVybWlzc2lvbi5BQ0NFU1NfTkVUV09SS19TVEFURSIgLz4KICAgIDxhcHBsaWNhdGlvbiBhbmRyb2lkOmFsbG93QmFja3VwPSJ0cnVlIiBhbmRyb2lkOmxhYmVsPSJLYXlhcmNpayBLb3l1IiBhbmRyb2lkOnVzZXNDbGVhcnRleHRUcmFmZmljPSJ0cnVlIiBhbmRyb2lkOnRoZW1lPSJAc3R5bGUvVGhlbWUuQXBwQ29tcGF0LkxpZ2h0Lk5vQWN0aW9uQmFyIj4KICAgICAgICA8YWN0aXZpdHkgYW5kcm9pZDpuYW1lPSIuTWFpbkFjdGl2aXR5IiBhbmRyb2lkOmV4cG9ydGVkPSJ0cnVlIiBhbmRyb2lkOmNvbmZpZ0NoYW5nZXM9Im9yaWVudGF0aW9ufHNjcmVlblNpemV8a2V5Ym9hcmRIaWRkZW4iPgogICAgICAgICAgICA8aW50ZW50LWZpbHRlcj4KICAgICAgICAgICAgICAgIDxhY3Rpb24gYW5kcm9pZDpuYW1lPSJhbmRyb2lkLmludGVudC5hY3Rpb24uTUFJTiIgLz4KICAgICAgICAgICAgICAgIDxjYXRlZ29yeSBhbmRyb2lkOm5hbWU9ImFuZHJvaWQuaW50ZW50LmNhdGVnb3J5LkxBVU5DSEVSIiAvPgogICAgICAgICAgICA8L2ludGVudC1maWx0ZXI+CiAgICAgICAgPC9hY3Rpdml0eT4KICAgIDwvYXBwbGljYXRpb24+CjwvbWFuaWZlc3Q+Cg==" | base64 -d > app/src/main/AndroidManifest.xml
-      - name: Adim 2 Java Uygulama Kodu
-        run: |
-          cat << 'EOF' > app/src/main/java/com/kayarcik/koyu/MainActivity.java
-          package com.kayarcik.koyu;
-          import android.content.Intent;
-          import android.graphics.Color;
-          import android.graphics.Typeface;
-          import android.net.Uri;
-          import android.os.Bundle;
-          import android.os.Handler;
-          import android.os.Looper;
-          import android.view.Gravity;
-          import android.view.View;
-          import android.webkit.*;
-          import android.widget.FrameLayout;
-          import android.widget.LinearLayout;
-          import android.widget.TextView;
-          import androidx.activity.OnBackPressedCallback;
-          import androidx.activity.result.ActivityResultLauncher;
-          import androidx.activity.result.contract.ActivityResultContracts;
-          import androidx.appcompat.app.AppCompatActivity;
-          import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
-
-          public class MainActivity extends AppCompatActivity {
-              private WebView webView;
-              private SwipeRefreshLayout swipeRefresh;
-              private ValueCallback<Uri[]> fileUploadCallback;
-              private final String BASE_URL = "http://byethost13.com";
-
-              private final ActivityResultLauncher<Intent> fileChooserLauncher =
-                  registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
-                      if (fileUploadCallback != null) {
-                          Uri[] results = WebChromeClient.FileChooserParams.parseResult(result.getResultCode(), result.getData());
-                          fileUploadCallback.onReceiveValue(results);
-                          fileUploadCallback = null;
-                      }
-                  });
-
-              private void addTab(LinearLayout nav, String emoji, String label, String url) {
-                  LinearLayout btn = new LinearLayout(this);
-                  btn.setOrientation(LinearLayout.VERTICAL);
-                  btn.setGravity(Gravity.CENTER);
-                  btn.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f));
-                  TextView ic = new TextView(this);
-                  ic.setText(emoji);
-                  ic.setTextSize(18);
-                  ic.setGravity(Gravity.CENTER);
-                  TextView lb = new TextView(this);
-                  lb.setText(label);
-                  lb.setTextSize(10.5f);
-                  lb.setTextColor(Color.parseColor("#2C3E35"));
-                  lb.setTypeface(null, Typeface.BOLD);
-                  lb.setGravity(Gravity.CENTER);
-                  btn.addView(ic);
-                  btn.addView(lb);
-                  btn.setOnClickListener(v -> webView.loadUrl(url));
-                  nav.addView(btn);
-              }
-
-              @Override
-              protected void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-                  getWindow().setStatusBarColor(Color.parseColor("#2C3E35"));
-                  FrameLayout root = new FrameLayout(this);
-                  LinearLayout mainLayout = new LinearLayout(this);
-                  mainLayout.setOrientation(LinearLayout.VERTICAL);
-                  mainLayout.setLayoutParams(new FrameLayout.LayoutParams(-1, -1));
-
-                  LinearLayout topBar = new LinearLayout(this);
-                  topBar.setBackgroundColor(Color.parseColor("#2C3E35"));
-                  topBar.setPadding(36, 26, 36, 26);
-                  TextView title = new TextView(this);
-                  title.setText("KAYARCIK KOYU");
-                  title.setTextColor(Color.WHITE);
-                  title.setTextSize(17);
-                  title.setTypeface(null, Typeface.BOLD);
-                  topBar.addView(title);
-                  mainLayout.addView(topBar);
-
-                  swipeRefresh = new SwipeRefreshLayout(this);
-                  swipeRefresh.setLayoutParams(new LinearLayout.LayoutParams(-1, 0, 1.0f));
-                  webView = new WebView(this);
-                  swipeRefresh.addView(webView);
-                  mainLayout.addView(swipeRefresh);
-
-                  LinearLayout bottomNav = new LinearLayout(this);
-                  bottomNav.setOrientation(LinearLayout.HORIZONTAL);
-                  bottomNav.setBackgroundColor(Color.parseColor("#FAF8F3"));
-                  bottomNav.setPadding(0, 14, 0, 14);
-                  addTab(bottomNav, "🏠", "Ana Sayfa", BASE_URL);
-                  addTab(bottomNav, "📰", "Haberler", BASE_URL + "haberler.php");
-                  addTab(bottomNav, "🕊️", "Vefatlar", BASE_URL + "vefat_ilanlari.php");
-                  addTab(bottomNav, "📸", "Galeri", BASE_URL + "resim_galerisi.php");
-                  addTab(bottomNav, "✍️", "Ani Gonder", BASE_URL + "hikaye.php");
-                  mainLayout.addView(bottomNav);
-                  root.addView(mainLayout);
-
-                  LinearLayout splash = new LinearLayout(this);
-                  splash.setOrientation(LinearLayout.VERTICAL);
-                  splash.setGravity(Gravity.CENTER);
-                  splash.setBackgroundColor(Color.parseColor("#2C3E35"));
-                  splash.setLayoutParams(new FrameLayout.LayoutParams(-1, -1));
-                  TextView s1 = new TextView(this);
-                  s1.setText("KAYARCIK KOYU");
-                  s1.setTextColor(Color.WHITE);
-                  s1.setTextSize(24);
-                  s1.setTypeface(null, Typeface.BOLD);
-                  s1.setGravity(Gravity.CENTER);
-                  splash.addView(s1);
-                  root.addView(splash);
-
-                  setContentView(root);
-                  new Handler(Looper.getMainLooper()).postDelayed(() -> splash.setVisibility(View.GONE), 1500);
-
-                  CookieManager.getInstance().setAcceptCookie(true);
-                  CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
-                  WebSettings settings = webView.getSettings();
-                  settings.setJavaScriptEnabled(true);
-                  settings.setDomStorageEnabled(true);
-                  settings.setAllowFileAccess(true);
-                  settings.setLoadWithOverviewMode(true);
-                  settings.setUseWideViewPort(true);
-                  settings.setUserAgentString("Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
-
-                  swipeRefresh.setOnRefreshListener(() -> webView.reload());
-                  webView.setWebViewClient(new WebViewClient() {
-                      @Override
-                      public void onPageFinished(WebView view, String url) { swipeRefresh.setRefreshing(false); }
-                      @Override
-                      public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                          String url = request.getUrl().toString();
+          gradle wrapper --gradle-version 8.5
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KayarcikKoyu-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
