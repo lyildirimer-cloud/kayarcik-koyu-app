@@ -13,8 +13,10 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Gradle Wrapper Hazirla
-        run: gradle wrapper --gradle-version 8.5
+      - name: Gradle Ayari ve Wrapper Hazirla
+        run: |
+          echo "android.useAndroidX=true" > gradle.properties
+          gradle wrapper --gradle-version 8.5
       - name: APK Paketle
         run: ./gradlew assembleDebug
       - name: APK Yukle
