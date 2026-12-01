@@ -19,8 +19,7 @@ public class MainActivity extends AppCompatActivity {
     private WebView webView;
     private SwipeRefreshLayout swipeRefresh;
     private ValueCallback<Uri[]> fileUploadCallback;
-    private final String SITE_URL = "https://byethost13.com";
-
+     private final String BASE_URL = "http://www.kayarcikkoyu.byethost13.com/";
     private final ActivityResultLauncher<Intent> fileChooserLauncher =
             registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
                 if (fileUploadCallback != null) {
