@@ -13,7 +13,7 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Instagram Tarzi Mobil Uygulama Olustur
+      - name: Uygulama Dosyalarini Hazirla
         run: |
           rm -rf app
           mkdir -p app/src/main/java/com/kayarcik/koyu
@@ -58,6 +58,27 @@ jobs:
                       }
                   });
 
+              private void addTab(LinearLayout nav, String emoji, String label, String url) {
+                  LinearLayout btn = new LinearLayout(this);
+                  btn.setOrientation(LinearLayout.VERTICAL);
+                  btn.setGravity(Gravity.CENTER);
+                  btn.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f));
+                  TextView ic = new TextView(this);
+                  ic.setText(emoji);
+                  ic.setTextSize(18);
+                  ic.setGravity(Gravity.CENTER);
+                  TextView lb = new TextView(this);
+                  lb.setText(label);
+                  lb.setTextSize(10.5f);
+                  lb.setTextColor(Color.parseColor("#2C3E35"));
+                  lb.setTypeface(null, Typeface.BOLD);
+                  lb.setGravity(Gravity.CENTER);
+                  btn.addView(ic);
+                  btn.addView(lb);
+                  btn.setOnClickListener(v -> webView.loadUrl(url));
+                  nav.addView(btn);
+              }
+
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
@@ -74,7 +95,7 @@ jobs:
                   topBar.setPadding(36, 26, 36, 26);
                   topBar.setGravity(Gravity.CENTER_VERTICAL);
                   TextView title = new TextView(this);
-                  title.setText("🌿 KAYARCIK KÖYÜ");
+                  title.setText("KAYARCIK KOYU");
                   title.setTextColor(Color.WHITE);
                   title.setTextSize(17);
                   title.setTypeface(null, Typeface.BOLD);
@@ -82,9 +103,8 @@ jobs:
                   mainLayout.addView(topBar);
 
                   swipeRefresh = new SwipeRefreshLayout(this);
-                  LinearLayout.LayoutParams webParams = new LinearLayout.LayoutParams(
-                      LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.0f);
-                  swipeRefresh.setLayoutParams(webParams);
+                  swipeRefresh.setLayoutParams(new LinearLayout.LayoutParams(
+                      LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.0f));
                   webView = new WebView(this);
                   swipeRefresh.addView(webView);
                   mainLayout.addView(swipeRefresh);
@@ -95,35 +115,12 @@ jobs:
                   bottomNav.setPadding(0, 14, 0, 14);
                   bottomNav.setElevation(16f);
 
-                  String[][] tabs = {
-                      {"🏠", "Ana Sayfa", BASE_URL},
-                      {"📰", "Haberler", BASE_URL + "haberler.php"},
-                      {"🕊️", "Vefatlar", BASE_URL + "vefat_ilanlari.php"},
-                      {"📸", "Galeri", BASE_URL + "resim_galerisi.php"},
-                      {"✍️", "Anı Gönder", BASE_URL + "hikaye.php"}
-                  };
+                  addTab(bottomNav, "🏠", "Ana Sayfa", BASE_URL);
+                  addTab(bottomNav, "📰", "Haberler", BASE_URL + "haberler.php");
+                  addTab(bottomNav, "🕊️", "Vefatlar", BASE_URL + "vefat_ilanlari.php");
+                  addTab(bottomNav, "📸", "Galeri", BASE_URL + "resim_galerisi.php");
+                  addTab(bottomNav, "✍️", "Ani Gonder", BASE_URL + "hikaye.php");
 
-                  for (String[] tab : tabs) {
-                      LinearLayout btn = new LinearLayout(this);
-                      btn.setOrientation(LinearLayout.VERTICAL);
-                      btn.setGravity(Gravity.CENTER);
-                      btn.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f));
-                      TextView icon = new TextView(this);
-                      icon.setText(tab[0]);
-                      icon.setTextSize(18);
-                      icon.setGravity(Gravity.CENTER);
-                      TextView lbl = new TextView(this);
-                      lbl.setText(tab[1]);
-                      lbl.setTextSize(10.5f);
-                      lbl.setTextColor(Color.parseColor("#2C3E35"));
-                      lbl.setTypeface(null, Typeface.BOLD);
-                      lbl.setGravity(Gravity.CENTER);
-                      btn.addView(icon);
-                      btn.addView(lbl);
-                      final String targetUrl = tab[2];
-                      btn.setOnClickListener(v -> webView.loadUrl(targetUrl));
-                      bottomNav.addView(btn);
-                  }
                   mainLayout.addView(bottomNav);
                   root.addView(mainLayout);
 
@@ -133,28 +130,30 @@ jobs:
                   splash.setBackgroundColor(Color.parseColor("#2C3E35"));
                   splash.setLayoutParams(new FrameLayout.LayoutParams(
                       FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-                  TextView splashIcon = new TextView(this);
-                  splashIcon.setText("🌿");
-                  splashIcon.setTextSize(54);
-                  splashIcon.setGravity(Gravity.CENTER);
                   TextView splashTitle = new TextView(this);
-                  splashTitle.setText("KAYARCIK KÖYÜ");
+                  splashTitle.setText("KAYARCIK KOYU");
                   splashTitle.setTextColor(Color.WHITE);
                   splashTitle.setTextSize(24);
                   splashTitle.setTypeface(null, Typeface.BOLD);
                   splashTitle.setGravity(Gravity.CENTER);
                   TextView splashSub = new TextView(this);
-                  splashSub.setText("Kültür, Dayanışma ve Haber Platformu");
+                  splashSub.setText("Kultur, Dayanisma ve Haber Platformu");
                   splashSub.setTextColor(Color.parseColor("#D5CEC0"));
                   splashSub.setTextSize(13.5f);
                   splashSub.setGravity(Gravity.CENTER);
-                  splash.addView(splashIcon);
                   splash.addView(splashTitle);
                   splash.addView(splashSub);
                   root.addView(splash);
 
                   setContentView(root);
-
-                  new Handler(Looper.getMainLooper()).postDelayed(() -> splash.setVisibility(View.GONE), 1600);
+                  new Handler(Looper.getMainLooper()).postDelayed(() -> splash.setVisibility(View.GONE), 1500);
 
                   CookieManager.getInstance().setAcceptCookie(true);
+                  CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
+
+                  WebSettings settings = webView.getSettings();
+                  settings.setJavaScriptEnabled(true);
+                  settings.setDomStorageEnabled(true);
+                  settings.setAllowFileAccess(true);
+                  settings.setLoadWithOverviewMode(true);
+                  settings.setUseWideViewPort(true);
