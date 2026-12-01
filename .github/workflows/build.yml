@@ -69,7 +69,6 @@ jobs:
                   mainLayout.setLayoutParams(new FrameLayout.LayoutParams(
                       FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
 
-                  // Ust Uygulama Cubugu
                   LinearLayout topBar = new LinearLayout(this);
                   topBar.setBackgroundColor(Color.parseColor("#2C3E35"));
                   topBar.setPadding(36, 26, 36, 26);
@@ -82,7 +81,6 @@ jobs:
                   topBar.addView(title);
                   mainLayout.addView(topBar);
 
-                  // Orta WebView Alani
                   swipeRefresh = new SwipeRefreshLayout(this);
                   LinearLayout.LayoutParams webParams = new LinearLayout.LayoutParams(
                       LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.0f);
@@ -91,7 +89,6 @@ jobs:
                   swipeRefresh.addView(webView);
                   mainLayout.addView(swipeRefresh);
 
-                  // Instagram Tarzi Alt Gezinme Cubugu
                   LinearLayout bottomNav = new LinearLayout(this);
                   bottomNav.setOrientation(LinearLayout.HORIZONTAL);
                   bottomNav.setBackgroundColor(Color.parseColor("#FAF8F3"));
@@ -112,25 +109,24 @@ jobs:
                       btn.setGravity(Gravity.CENTER);
                       btn.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1.0f));
                       TextView icon = new TextView(this);
-                      icon.setText(tab);
+                      icon.setText(tab[0]);
                       icon.setTextSize(18);
                       icon.setGravity(Gravity.CENTER);
                       TextView lbl = new TextView(this);
-                      lbl.setText(tab);
+                      lbl.setText(tab[1]);
                       lbl.setTextSize(10.5f);
                       lbl.setTextColor(Color.parseColor("#2C3E35"));
                       lbl.setTypeface(null, Typeface.BOLD);
                       lbl.setGravity(Gravity.CENTER);
                       btn.addView(icon);
                       btn.addView(lbl);
-                      final String targetUrl = tab;
+                      final String targetUrl = tab[2];
                       btn.setOnClickListener(v -> webView.loadUrl(targetUrl));
                       bottomNav.addView(btn);
                   }
                   mainLayout.addView(bottomNav);
                   root.addView(mainLayout);
 
-                  // Acilis Ekrani (Splash Screen)
                   LinearLayout splash = new LinearLayout(this);
                   splash.setOrientation(LinearLayout.VERTICAL);
                   splash.setGravity(Gravity.CENTER);
@@ -159,3 +155,6 @@ jobs:
 
                   setContentView(root);
 
+                  new Handler(Looper.getMainLooper()).postDelayed(() -> splash.setVisibility(View.GONE), 1600);
+
+                  CookieManager.getInstance().setAcceptCookie(true);
