@@ -13,7 +13,7 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
-      - name: Uygulama Dosyalarini Hazirla
+      - name: Adim 1 Proje Dosyalari
         run: |
           rm -rf app
           mkdir -p app/src/main/java/com/kayarcik/koyu
@@ -22,6 +22,8 @@ jobs:
           printf 'plugins { id "com.android.application" version "8.2.2" apply false }\n' > build.gradle
           echo "cGx1Z2lucyB7IGlkICdjb20uYW5kcm9pZC5hcHBsaWNhdGlvbicgfQphbmRyb2lkIHsKICAgIG5hbWVzcGFjZSAnY29tLmtheWFyY2lrLmtveXUnCiAgICBjb21waWxlU2RrIDM0CiAgICBkZWZhdWx0Q29uZmlnIHsgYXBwbGljYXRpb25JZCAiY29tLmtheWFyY2lrLmtveXUiOyBtaW5TZGsgMjQ7IHRhcmdldFNkayAzNDsgdmVyc2lvbkNvZGUgMjsgdmVyc2lvbk5hbWUgIjIuMCIgfQogICAgYnVpbGRUeXBlcyB7IHJlbGVhc2UgeyBtaW5pZnlFbmFibGVkIGZhbHNlIH0gfQogICAgY29tcGlsZU9wdGlvbnMgeyBzb3VyY2VDb21wYXRpYmlsaXR5IEphdmFWZXJzaW9uLlZFUlNJT05fMTc7IHRhcmdldENvbXBhdGliaWxpdHkgSmF2YVZlcnNpb24uVkVSU0lPTl8xNyB9Cn0KZGVwZW5kZW5jaWVzIHsKICAgIGltcGxlbWVudGF0aW9uICdhbmRyb2lkeC5hcHBjb21wYXQ6YXBwY29tcGF0OjEuNi4xJwogICAgaW1wbGVtZW50YXRpb24gJ2FuZHJvaWR4LnN3aXBlcmVmcmVzaGxheW91dDpzd2lwZXJlZnJlc2hsYXlvdXQ6MS4xLjAnCn0K" | base64 -d > app/build.gradle
           echo "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPG1hbmlmZXN0IHhtbG5zOmFuZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCI+CiAgICA8dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5wZXJtaXNzaW9uLklOVEVSTkVUIiAvPgogICAgPHVzZXMtcGVybWlzc2lvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQucGVybWlzc2lvbi5BQ0NFU1NfTkVUV09SS19TVEFURSIgLz4KICAgIDxhcHBsaWNhdGlvbiBhbmRyb2lkOmFsbG93QmFja3VwPSJ0cnVlIiBhbmRyb2lkOmxhYmVsPSJLYXlhcmNpayBLb3l1IiBhbmRyb2lkOnVzZXNDbGVhcnRleHRUcmFmZmljPSJ0cnVlIiBhbmRyb2lkOnRoZW1lPSJAc3R5bGUvVGhlbWUuQXBwQ29tcGF0LkxpZ2h0Lk5vQWN0aW9uQmFyIj4KICAgICAgICA8YWN0aXZpdHkgYW5kcm9pZDpuYW1lPSIuTWFpbkFjdGl2aXR5IiBhbmRyb2lkOmV4cG9ydGVkPSJ0cnVlIiBhbmRyb2lkOmNvbmZpZ0NoYW5nZXM9Im9yaWVudGF0aW9ufHNjcmVlblNpemV8a2V5Ym9hcmRIaWRkZW4iPgogICAgICAgICAgICA8aW50ZW50LWZpbHRlcj4KICAgICAgICAgICAgICAgIDxhY3Rpb24gYW5kcm9pZDpuYW1lPSJhbmRyb2lkLmludGVudC5hY3Rpb24uTUFJTiIgLz4KICAgICAgICAgICAgICAgIDxjYXRlZ29yeSBhbmRyb2lkOm5hbWU9ImFuZHJvaWQuaW50ZW50LmNhdGVnb3J5LkxBVU5DSEVSIiAvPgogICAgICAgICAgICA8L2ludGVudC1maWx0ZXI+CiAgICAgICAgPC9hY3Rpdml0eT4KICAgIDwvYXBwbGljYXRpb24+CjwvbWFuaWZlc3Q+Cg==" | base64 -d > app/src/main/AndroidManifest.xml
+      - name: Adim 2 Java Uygulama Kodu
+        run: |
           cat << 'EOF' > app/src/main/java/com/kayarcik/koyu/MainActivity.java
           package com.kayarcik.koyu;
           import android.content.Intent;
@@ -83,17 +85,14 @@ jobs:
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
                   getWindow().setStatusBarColor(Color.parseColor("#2C3E35"));
-
                   FrameLayout root = new FrameLayout(this);
                   LinearLayout mainLayout = new LinearLayout(this);
                   mainLayout.setOrientation(LinearLayout.VERTICAL);
-                  mainLayout.setLayoutParams(new FrameLayout.LayoutParams(
-                      FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+                  mainLayout.setLayoutParams(new FrameLayout.LayoutParams(-1, -1));
 
                   LinearLayout topBar = new LinearLayout(this);
                   topBar.setBackgroundColor(Color.parseColor("#2C3E35"));
                   topBar.setPadding(36, 26, 36, 26);
-                  topBar.setGravity(Gravity.CENTER_VERTICAL);
                   TextView title = new TextView(this);
                   title.setText("KAYARCIK KOYU");
                   title.setTextColor(Color.WHITE);
@@ -103,8 +102,7 @@ jobs:
                   mainLayout.addView(topBar);
 
                   swipeRefresh = new SwipeRefreshLayout(this);
-                  swipeRefresh.setLayoutParams(new LinearLayout.LayoutParams(
-                      LinearLayout.LayoutParams.MATCH_PARENT, 0, 1.0f));
+                  swipeRefresh.setLayoutParams(new LinearLayout.LayoutParams(-1, 0, 1.0f));
                   webView = new WebView(this);
                   swipeRefresh.addView(webView);
                   mainLayout.addView(swipeRefresh);
@@ -113,14 +111,11 @@ jobs:
                   bottomNav.setOrientation(LinearLayout.HORIZONTAL);
                   bottomNav.setBackgroundColor(Color.parseColor("#FAF8F3"));
                   bottomNav.setPadding(0, 14, 0, 14);
-                  bottomNav.setElevation(16f);
-
                   addTab(bottomNav, "🏠", "Ana Sayfa", BASE_URL);
                   addTab(bottomNav, "📰", "Haberler", BASE_URL + "haberler.php");
                   addTab(bottomNav, "🕊️", "Vefatlar", BASE_URL + "vefat_ilanlari.php");
                   addTab(bottomNav, "📸", "Galeri", BASE_URL + "resim_galerisi.php");
                   addTab(bottomNav, "✍️", "Ani Gonder", BASE_URL + "hikaye.php");
-
                   mainLayout.addView(bottomNav);
                   root.addView(mainLayout);
 
@@ -128,21 +123,14 @@ jobs:
                   splash.setOrientation(LinearLayout.VERTICAL);
                   splash.setGravity(Gravity.CENTER);
                   splash.setBackgroundColor(Color.parseColor("#2C3E35"));
-                  splash.setLayoutParams(new FrameLayout.LayoutParams(
-                      FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-                  TextView splashTitle = new TextView(this);
-                  splashTitle.setText("KAYARCIK KOYU");
-                  splashTitle.setTextColor(Color.WHITE);
-                  splashTitle.setTextSize(24);
-                  splashTitle.setTypeface(null, Typeface.BOLD);
-                  splashTitle.setGravity(Gravity.CENTER);
-                  TextView splashSub = new TextView(this);
-                  splashSub.setText("Kultur, Dayanisma ve Haber Platformu");
-                  splashSub.setTextColor(Color.parseColor("#D5CEC0"));
-                  splashSub.setTextSize(13.5f);
-                  splashSub.setGravity(Gravity.CENTER);
-                  splash.addView(splashTitle);
-                  splash.addView(splashSub);
+                  splash.setLayoutParams(new FrameLayout.LayoutParams(-1, -1));
+                  TextView s1 = new TextView(this);
+                  s1.setText("KAYARCIK KOYU");
+                  s1.setTextColor(Color.WHITE);
+                  s1.setTextSize(24);
+                  s1.setTypeface(null, Typeface.BOLD);
+                  s1.setGravity(Gravity.CENTER);
+                  splash.addView(s1);
                   root.addView(splash);
 
                   setContentView(root);
@@ -150,10 +138,18 @@ jobs:
 
                   CookieManager.getInstance().setAcceptCookie(true);
                   CookieManager.getInstance().setAcceptThirdPartyCookies(webView, true);
-
                   WebSettings settings = webView.getSettings();
                   settings.setJavaScriptEnabled(true);
                   settings.setDomStorageEnabled(true);
                   settings.setAllowFileAccess(true);
                   settings.setLoadWithOverviewMode(true);
                   settings.setUseWideViewPort(true);
+                  settings.setUserAgentString("Mozilla/5.0 (Linux; Android 13; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36");
+
+                  swipeRefresh.setOnRefreshListener(() -> webView.reload());
+                  webView.setWebViewClient(new WebViewClient() {
+                      @Override
+                      public void onPageFinished(WebView view, String url) { swipeRefresh.setRefreshing(false); }
+                      @Override
+                      public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                          String url = request.getUrl().toString();
