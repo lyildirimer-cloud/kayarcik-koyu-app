@@ -13,198 +13,117 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import com.bumptech.glide.Glide;
 import org.json.JSONArray;
 import org.json.JSONObject;
-import java.io.BufferedReader;
-import java.io.InputStreamReader;
-import java.net.HttpURLConnection;
-import java.net.URL;
+import java.io.*;
+import java.net.*;
 
 public class MainActivity extends AppCompatActivity {
-    private LinearLayout feedContainer;
-    private SwipeRefreshLayout swipeRefresh;
-    private JSONObject cachedData;
-    private String currentTab = "akis";
-    private final String API_URL = "http://byethost13.com";
+    private LinearLayout feed;
+    private SwipeRefreshLayout refresh;
+    private JSONObject data;
+    private String tab = "akis";
+    private final String API = "http://byethost13.com";
 
-    private GradientDrawable cardBg(String hex, int radius) {
-        GradientDrawable d = new GradientDrawable();
-        d.setColor(Color.parseColor(hex));
-        d.setCornerRadius(radius);
-        return d;
+    private GradientDrawable bg(String c, int r) {
+        GradientDrawable d = new GradientDrawable(); d.setColor(Color.parseColor(c)); d.setCornerRadius(r); return d;
     }
 
-    private void addNavBtn(LinearLayout nav, String icon, String label, String tabKey) {
-        LinearLayout btn = new LinearLayout(this);
-        btn.setOrientation(LinearLayout.VERTICAL);
-        btn.setGravity(Gravity.CENTER);
-        btn.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1.0f));
-        TextView t1 = new TextView(this); t1.setText(icon); t1.setTextSize(19); t1.setGravity(Gravity.CENTER);
-        TextView t2 = new TextView(this); t2.setText(label); t2.setTextSize(10.5f); t2.setTextColor(Color.parseColor("#2C3E35")); t2.setTypeface(null, Typeface.BOLD); t2.setGravity(Gravity.CENTER);
-        btn.addView(t1); btn.addView(t2);
-        btn.setOnClickListener(v -> { currentTab = tabKey; renderFeed(); });
-        nav.addView(btn);
+    private void navBtn(LinearLayout nav, String ic, String lb, String k) {
+        LinearLayout b = new LinearLayout(this); b.setOrientation(1); b.setGravity(Gravity.CENTER);
+        b.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView t1 = new TextView(this); t1.setText(ic); t1.setTextSize(19); t1.setGravity(Gravity.CENTER);
+        TextView t2 = new TextView(this); t2.setText(lb); t2.setTextSize(10.5f); t2.setTextColor(Color.parseColor("#2C3E35")); t2.setTypeface(null, 1); t2.setGravity(Gravity.CENTER);
+        b.addView(t1); b.addView(t2); b.setOnClickListener(v -> { tab = k; render(); }); nav.addView(b);
     }
 
     @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
+    protected void onCreate(Bundle s) {
+        super.onCreate(s);
         getWindow().setStatusBarColor(Color.parseColor("#2C3E35"));
+        LinearLayout root = new LinearLayout(this); root.setOrientation(1); root.setBackgroundColor(Color.parseColor("#EAE6DF"));
 
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.parseColor("#EAE6DF"));
+        LinearLayout top = new LinearLayout(this); top.setBackgroundColor(Color.parseColor("#2C3E35")); top.setPadding(36, 28, 36, 28);
+        TextView title = new TextView(this); title.setText("KAYARCIK KÖYÜ"); title.setTextColor(Color.WHITE); title.setTextSize(18); title.setTypeface(null, 1);
+        title.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1f));
+        TextView rBtn = new TextView(this); rBtn.setText("↻ Yenile"); rBtn.setTextColor(Color.parseColor("#D5CEC0")); rBtn.setOnClickListener(v -> load());
+        top.addView(title); top.addView(rBtn); root.addView(top);
 
-        LinearLayout topBar = new LinearLayout(this);
-        topBar.setBackgroundColor(Color.parseColor("#2C3E35"));
-        topBar.setPadding(36, 28, 36, 28);
-        topBar.setGravity(Gravity.CENTER_VERTICAL);
-        TextView title = new TextView(this);
-        title.setText("KAYARCIK KÖYÜ");
-        title.setTextColor(Color.WHITE);
-        title.setTextSize(18);
-        title.setTypeface(null, Typeface.BOLD);
-        title.setLayoutParams(new LinearLayout.LayoutParams(0, -2, 1.0f));
-        TextView refreshBtn = new TextView(this);
-        refreshBtn.setText("↻ Yenile");
-        refreshBtn.setTextColor(Color.parseColor("#D5CEC0"));
-        refreshBtn.setTextSize(13);
-        refreshBtn.setOnClickListener(v -> fetchData());
-        topBar.addView(title);
-        topBar.addView(refreshBtn);
-        root.addView(topBar);
+        refresh = new SwipeRefreshLayout(this); refresh.setLayoutParams(new LinearLayout.LayoutParams(-1, 0, 1f));
+        ScrollView sv = new ScrollView(this);
+        feed = new LinearLayout(this); feed.setOrientation(1); feed.setPadding(24, 24, 24, 36);
+        sv.addView(feed); refresh.addView(sv); root.addView(refresh);
 
-        swipeRefresh = new SwipeRefreshLayout(this);
-        swipeRefresh.setLayoutParams(new LinearLayout.LayoutParams(-1, 0, 1.0f));
-        ScrollView scrollView = new ScrollView(this);
-        feedContainer = new LinearLayout(this);
-        feedContainer.setOrientation(LinearLayout.VERTICAL);
-        feedContainer.setPadding(24, 24, 24, 36);
-        scrollView.addView(feedContainer);
-        swipeRefresh.addView(scrollView);
-        root.addView(swipeRefresh);
-
-        LinearLayout bottomNav = new LinearLayout(this);
-        bottomNav.setOrientation(LinearLayout.HORIZONTAL);
-        bottomNav.setBackgroundColor(Color.WHITE);
-        bottomNav.setPadding(0, 14, 0, 14);
-        bottomNav.setElevation(18f);
-        addNavBtn(bottomNav, "🏠", "Akış", "akis");
-        addNavBtn(bottomNav, "📰", "Haberler", "haberler");
-        addNavBtn(bottomNav, "🕊️", "Vefatlar", "vefat");
-        addNavBtn(bottomNav, "📸", "Galeri", "galeri");
-        addNavBtn(bottomNav, "☰", "Menü", "menu");
-        root.addView(bottomNav);
-
-        setContentView(root);
-        swipeRefresh.setOnRefreshListener(this::fetchData);
-        fetchData();
+        LinearLayout nav = new LinearLayout(this); nav.setOrientation(0); nav.setBackgroundColor(Color.WHITE); nav.setPadding(0, 14, 0, 14); nav.setElevation(18f);
+        navBtn(nav, "🏠", "Akış", "akis"); navBtn(nav, "📰", "Haberler", "haberler"); navBtn(nav, "🕊️", "Vefatlar", "vefat"); navBtn(nav, "📸", "Galeri", "galeri"); navBtn(nav, "☰", "Menü", "menu");
+        root.addView(nav); setContentView(root);
+        refresh.setOnRefreshListener(this::load); load();
     }
 
-    private void fetchData() {
-        swipeRefresh.setRefreshing(true);
+    private void load() {
+        refresh.setRefreshing(true);
         new Thread(() -> {
             try {
-                HttpURLConnection conn = (HttpURLConnection) new URL(API_URL).openConnection();
-                conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36");
-                conn.setConnectTimeout(10000);
-                BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
-                StringBuilder sb = new StringBuilder();
-                String line;
-                while ((line = br.readLine()) != null) sb.append(line);
-                br.close();
-                cachedData = new JSONObject(sb.toString());
-                runOnUiThread(() -> { swipeRefresh.setRefreshing(false); renderFeed(); });
-            } catch (Exception e) {
-                runOnUiThread(() -> {
-                    swipeRefresh.setRefreshing(false);
-                    feedContainer.removeAllViews();
-                    TextView err = new TextView(this);
-                    err.setText("Bağlantı kurulamadı. Aşağı çekerek tekrar deneyin.");
-                    err.setPadding(20, 40, 20, 20);
-                    feedContainer.addView(err);
-                });
-            }
+                HttpURLConnection c = (HttpURLConnection) new URL(API).openConnection();
+                c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android 13) AppleWebKit/537.36 Chrome/120.0.0.0 Mobile Safari/537.36");
+                BufferedReader br = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
+                StringBuilder sb = new StringBuilder(); String l;
+                while ((l = br.readLine()) != null) sb.append(l);
+                data = new JSONObject(sb.toString());
+                runOnUiThread(() -> { refresh.setRefreshing(false); render(); });
+            } catch (Exception e) { runOnUiThread(() -> refresh.setRefreshing(false)); }
         }).start();
     }
 
-    private void addPostCard(String badge, String title, String meta, String summary, String fullText, String imageUrl) {
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(cardBg("#FFFFFF", 28));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
-        lp.setMargins(0, 0, 0, 26);
-        card.setLayoutParams(lp);
-        card.setElevation(6f);
-
-        LinearLayout header = new LinearLayout(this);
-        header.setOrientation(LinearLayout.VERTICAL);
-        header.setPadding(28, 24, 28, 16);
-        TextView b = new TextView(this); b.setText(badge); b.setTextSize(11); b.setTextColor(Color.parseColor("#8B5A2B")); b.setTypeface(null, Typeface.BOLD);
-        TextView t = new TextView(this); t.setText(title); t.setTextSize(17); t.setTextColor(Color.parseColor("#1D2B24")); t.setTypeface(null, Typeface.BOLD);
+    private void card(String badge, String title, String meta, String sum, String full, String img) {
+        LinearLayout c = new LinearLayout(this); c.setOrientation(1); c.setBackground(bg("#FFFFFF", 28));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.setMargins(0, 0, 0, 24); c.setLayoutParams(lp); c.setElevation(6f);
+        LinearLayout h = new LinearLayout(this); h.setOrientation(1); h.setPadding(28, 24, 28, 16);
+        TextView b = new TextView(this); b.setText(badge); b.setTextSize(11); b.setTextColor(Color.parseColor("#8B5A2B")); b.setTypeface(null, 1);
+        TextView t = new TextView(this); t.setText(title); t.setTextSize(17); t.setTextColor(Color.parseColor("#1D2B24")); t.setTypeface(null, 1);
         TextView m = new TextView(this); m.setText(meta); m.setTextSize(12); m.setTextColor(Color.GRAY);
-        header.addView(b); header.addView(t); header.addView(m);
-        card.addView(header);
-
-        if (imageUrl != null && !imageUrl.isEmpty()) {
-            ImageView img = new ImageView(this);
-            img.setLayoutParams(new LinearLayout.LayoutParams(-1, 520));
-            img.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            Glide.with(this).load(imageUrl).into(img);
-            card.addView(img);
+        h.addView(b); h.addView(t); h.addView(m); c.addView(h);
+        if (img != null && !img.isEmpty()) {
+            ImageView iv = new ImageView(this); iv.setLayoutParams(new LinearLayout.LayoutParams(-1, 520)); iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+            Glide.with(this).load(img).into(iv); c.addView(iv);
         }
-
-        LinearLayout body = new LinearLayout(this);
-        body.setOrientation(LinearLayout.VERTICAL);
-        body.setPadding(28, 20, 28, 24);
-        TextView s = new TextView(this); s.setText(summary); s.setTextSize(14); s.setTextColor(Color.parseColor("#333333"));
-        body.addView(s);
-
-        LinearLayout actions = new LinearLayout(this);
-        actions.setOrientation(LinearLayout.HORIZONTAL);
-        actions.setPadding(0, 18, 0, 0);
-
-        TextView readBtn = new TextView(this);
-        readBtn.setText("📖 Devamını Oku");
-        readBtn.setTextColor(Color.WHITE);
-        readBtn.setBackground(cardBg("#2C3E35", 16));
-        readBtn.setPadding(26, 14, 26, 14);
-        readBtn.setTextSize(13);
-        readBtn.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle(title).setMessage(fullText).setPositiveButton("Kapat", null).show());
-
-        TextView shareBtn = new TextView(this);
-        shareBtn.setText("📤 Paylaş");
-        shareBtn.setTextColor(Color.parseColor("#2C3E35"));
-        shareBtn.setBackground(cardBg("#EAE6DF", 16));
-        shareBtn.setPadding(26, 14, 26, 14);
-        shareBtn.setTextSize(13);
-        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(-2, -2);
-        slp.setMargins(16, 0, 0, 0);
-        shareBtn.setLayoutParams(slp);
-        shareBtn.setOnClickListener(v -> {
-            Intent sh = new Intent(Intent.ACTION_SEND);
-            sh.setType("text/plain");
-            sh.putExtra(Intent.EXTRA_TEXT, title + "\n\n" + summary + "\n\nKayarcık Köyü Mobil Uygulaması");
-            startActivity(Intent.createChooser(sh, "Paylaş"));
-        });
-
-        actions.addView(readBtn);
-        actions.addView(shareBtn);
-        body.addView(actions);
-        card.addView(body);
-        feedContainer.addView(card);
+        LinearLayout bd = new LinearLayout(this); bd.setOrientation(1); bd.setPadding(28, 20, 28, 24);
+        TextView s = new TextView(this); s.setText(sum); s.setTextSize(14); s.setTextColor(Color.parseColor("#333333")); bd.addView(s);
+        if (!full.isEmpty()) {
+            TextView rb = new TextView(this); rb.setText("📖 Devamını Oku"); rb.setTextColor(Color.WHITE); rb.setBackground(bg("#2C3E35", 16)); rb.setPadding(26, 14, 26, 14);
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(-2, -2); rlp.setMargins(0, 16, 0, 0); rb.setLayoutParams(rlp);
+            rb.setOnClickListener(v -> new AlertDialog.Builder(this).setTitle(title).setMessage(full).setPositiveButton("Kapat", null).show());
+            bd.addView(rb);
+        }
+        c.addView(bd); feed.addView(c);
     }
 
-    private void renderFeed() {
-        if (cachedData == null) return;
-        feedContainer.removeAllViews();
+    private void render() {
+        if (data == null) return; feed.removeAllViews();
         try {
-            if ((currentTab.equals("akis") || currentTab.equals("vefat")) && !cachedData.isNull("vefat")) {
-                JSONObject v = cachedData.getJSONObject("vefat");
-                LinearLayout vCard = new LinearLayout(this);
-                vCard.setOrientation(LinearLayout.VERTICAL);
-                vCard.setBackground(cardBg("#5C1A1B", 24));
-                vCard.setPadding(28, 24, 28, 24);
-                LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(-1, -2);
-                vlp.setMargins(0, 0, 0, 24);
-                vCard.setLayoutParams(vlp);
-                TextView vt1 = new TextView(this); vt1.setText("🕊️ VEFAT & TAZİYE DUYURUSU"); vt1.setTextColor(Color.parseColor("#F5D0A9")); vt1.setTextSize(12); vt1.setTypeface(null, Typeface.BOLD);
-                TextView vt2 = new TextView(this); vt2.setText(v.optString("ad_soyad") + " vefat etmiştir."); vt2.setTextColor(Color.WHITE); vt2.setTextSize(17); vt2.setTypeface(null, Typeface.BOLD);
+            if ((tab.equals("akis") || tab.equals("vefat")) && !data.isNull("vefat")) {
+                JSONObject v = data.getJSONObject("vefat");
+                card("🕊️ VEFAT & TAZİYE DUYURUSU", v.optString("ad_soyad") + " vefat etmiştir.", "Cenaze: " + v.optString("bilgi"), "Allah rahmet eylesin.", "", "");
+            }
+            if (tab.equals("akis") || tab.equals("haberler")) {
+                JSONArray a = data.optJSONArray("haberler");
+                if (a != null) for (int i = 0; i < a.length(); i++) { JSONObject o = a.getJSONObject(i); card("📰 KÖYÜMÜZDEN HABERLER", o.optString("baslik"), "📅 " + o.optString("tarih"), o.optString("ozet"), o.optString("icerik"), o.optString("resim")); }
+            }
+            if (tab.equals("akis")) {
+                JSONArray a = data.optJSONArray("hikayeler");
+                if (a != null) for (int i = 0; i < a.length(); i++) { JSONObject o = a.getJSONObject(i); card("✍️ BİZDEN HİKAYELER", o.optString("baslik"), "Yazar: " + o.optString("yazar"), o.optString("ozet"), o.optString("icerik"), o.optString("resim")); }
+            }
+            if (tab.equals("galeri")) {
+                JSONArray a = data.optJSONArray("galeri");
+                if (a != null) for (int i = 0; i < a.length(); i++) { JSONObject o = a.getJSONObject(i); card("📸 KÖYÜMÜZDEN KARELER", o.optString("baslik"), "Kayarcık Arşivi", "", "", o.optString("resim")); }
+            }
+            if (tab.equals("menu")) {
+                String[][] links = {{"📖 Bizden Hikayeler", "hikayeler.php"}, {"💼 Esnaf Rehberi", "esnaf_rehberi.php"}, {"🗺️ Gurbettekiler", "gurbettekiler.php"}, {"🎖️ Şehit & Gaziler", "sehit_gaziler.php"}, {"📝 Ziyaretçi Defteri", "ziyaretci_defteri.php"}, {"🌐 Tam Web Sitesi", ""}};
+                for (String[] l : links) {
+                    TextView b = new TextView(this); b.setText(l[0]); b.setTextSize(15.5f); b.setTextColor(Color.parseColor("#1D2B24")); b.setTypeface(null, 1); b.setBackground(bg("#FFFFFF", 20)); b.setPadding(30, 26, 30, 26);
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2); lp.setMargins(0, 0, 0, 14); b.setLayoutParams(lp);
+                    b.setOnClickListener(v -> startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("http://byethost13.com" + l[1]))));
+                    feed.addView(b);
+                }
+            }
+        } catch (Exception ignored) {}
+    }
+}
