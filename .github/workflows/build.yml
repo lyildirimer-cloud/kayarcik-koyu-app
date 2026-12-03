@@ -1,28 +1,79 @@
-name: Kayarcik Koyu APK Derle
-on:
-  push:
-    branches: [ main, master ]
-  workflow_dispatch:
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
-      - name: Derle
-        run: |
-          echo "android.useAndroidX=true" > gradle.properties
-          printf 'pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }\ndependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS); repositories { google(); mavenCentral() } }\nrootProject.name = "KayarcikKoyu"\ninclude ":app"\n' > settings.gradle
-          printf 'plugins { id "com.android.application" version "8.2.2" apply false }\n' > build.gradle
-          echo "cGx1Z2lucyB7IGlkICdjb20uYW5kcm9pZC5hcHBsaWNhdGlvbicgfQphbmRyb2lkIHsKICAgIG5hbWVzcGFjZSAnY29tLmtheWFyY2lrLmtveXUnCiAgICBjb21waWxlU2RrIDM0CiAgICBkZWZhdWx0Q29uZmlnIHsgYXBwbGljYXRpb25JZCAiY29tLmtheWFyY2lrLmtveXUiOyBtaW5TZGsgMjQ7IHRhcmdldFNkayAzNDsgdmVyc2lvbkNvZGUgMjsgdmVyc2lvbk5hbWUgIjIuMCIgfQogICAgYnVpbGRUeXBlcyB7IHJlbGVhc2UgeyBtaW5pZnlFbmFibGVkIGZhbHNlIH0gfQogICAgY29tcGlsZU9wdGlvbnMgeyBzb3VyY2VDb21wYXRpYmlsaXR5IEphdmFWZXJzaW9uLlZFUlNJT05fMTc7IHRhcmdldENvbXBhdGliaWxpdHkgSmF2YVZlcnNpb24uVkVSU0lPTl8xNyB9Cn0KZGVwZW5kZW5jaWVzIHsKICAgIGltcGxlbWVudGF0aW9uICdhbmRyb2lkeC5hcHBjb21wYXQ6YXBwY29tcGF0OjEuNi4xJwogICAgaW1wbGVtZW50YXRpb24gJ2FuZHJvaWR4LnN3aXBlcmVmcmVzaGxheW91dDpzd2lwZXJlZnJlc2hsYXlvdXQ6MS4xLjAnCn0K" | base64 -d > app/build.gradle
-          echo "PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0idXRmLTgiPz4KPG1hbmlmZXN0IHhtbG5zOmFuZHJvaWQ9Imh0dHA6Ly9zY2hlbWFzLmFuZHJvaWQuY29tL2Fway9yZXMvYW5kcm9pZCI+CiAgICA8dXNlcy1wZXJtaXNzaW9uIGFuZHJvaWQ6bmFtZT0iYW5kcm9pZC5wZXJtaXNzaW9uLklOVEVSTkVUIiAvPgogICAgPHVzZXMtcGVybWlzc2lvbiBhbmRyb2lkOm5hbWU9ImFuZHJvaWQucGVybWlzc2lvbi5BQ0NFU1NfTkVUV09SS19TVEFURSIgLz4KICAgIDxhcHBsaWNhdGlvbiBhbmRyb2lkOmFsbG93QmFja3VwPSJ0cnVlIiBhbmRyb2lkOmxhYmVsPSJLYXlhcmNpayBLb3l1IiBhbmRyb2lkOnVzZXNDbGVhcnRleHRUcmFmZmljPSJ0cnVlIiBhbmRyb2lkOnRoZW1lPSJAc3R5bGUvVGhlbWUuQXBwQ29tcGF0LkxpZ2h0Lk5vQWN0aW9uQmFyIj4KICAgICAgICA8YWN0aXZpdHkgYW5kcm9pZDpuYW1lPSIuTWFpbkFjdGl2aXR5IiBhbmRyb2lkOmV4cG9ydGVkPSJ0cnVlIiBhbmRyb2lkOmNvbmZpZ0NoYW5nZXM9Im9yaWVudGF0aW9ufHNjcmVlblNpemV8a2V5Ym9hcmRIaWRkZW4iPgogICAgICAgICAgICA8aW50ZW50LWZpbHRlcj4KICAgICAgICAgICAgICAgIDxhY3Rpb24gYW5kcm9pZDpuYW1lPSJhbmRyb2lkLmludGVudC5hY3Rpb24uTUFJTiIgLz4KICAgICAgICAgICAgICAgIDxjYXRlZ29yeSBhbmRyb2lkOm5hbWU9ImFuZHJvaWQuaW50ZW50LmNhdGVnb3J5LkxBVU5DSEVSIiAvPgogICAgICAgICAgICA8L2ludGVudC1maWx0ZXI+CiAgICAgICAgPC9hY3Rpdml0eT4KICAgIDwvYXBwbGljYXRpb24+CjwvbWFuaWZlc3Q+Cg==" | base64 -d > app/src/main/AndroidManifest.xml
-         find app -name "MainActivity.java" -exec sed -i 's|http://[^"]*byethost13.com[^"]*|http://byethost13.com|g' {} +
-          gradle wrapper --gradle-version 8.5
-          ./gradlew assembleDebug--rerun-tasks
-      - uses: actions/upload-artifact@v4
-        with:
-          name: KayarcikKoyu-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+<?php
+header('Content-Type: application/json; charset=utf-8');
+header('Access-Control-Allow-Origin: *');
+require_once 'includes/baglan.php';
+
+$base = "http://" . $_SERVER['HTTP_HOST'] . "/";
+$data = [
+    'vefat' => null,
+    'haberler' => [],
+    'hikayeler' => [],
+    'galeri' => []
+];
+
+// 1. Son Vefat Ilani
+try {
+    $q = $db->query("SELECT * FROM vefat_ilanlari ORDER BY id DESC LIMIT 1");
+    if ($v = $q->fetch(PDO::FETCH_ASSOC)) {
+        $isim = $v['vefat_eden'] ?? ($v['ad_soyad'] ?? ($v['isim'] ?? 'Hemşehrimiz'));
+        $data['vefat'] = [
+            'id' => $v['id'],
+            'ad_soyad' => $isim,
+            'bilgi' => $v['cenaze_bilgisi'] ?? ($v['aciklama'] ?? ''),
+            'tarih' => $v['tarih'] ?? ''
+        ];
+    }
+} catch (Exception $e) {}
+
+// 2. Son Haberler
+try {
+    $q = $db->query("SELECT * FROM haberler ORDER BY id DESC LIMIT 10");
+    while ($r = $q->fetch(PDO::FETCH_ASSOC)) {
+        $resim = !empty($r['resim']) ? $base . 'assets/images/' . basename($r['resim']) : $base . 'assets/images/ust_banner.png';
+        $data['haberler'][] = [
+            'id' => $r['id'],
+            'baslik' => $r['baslik'] ?? '',
+            'ozet' => html_entity_decode(mb_substr(strip_tags($r['icerik'] ?? ''), 0, 150, 'UTF-8'), ENT_QUOTES, 'UTF-8') . '...',
+            'icerik' => html_entity_decode(strip_tags($r['icerik'] ?? ''), ENT_QUOTES, 'UTF-8'),
+            'resim' => $resim,
+            'tarih' => $r['tarih'] ?? ''
+        ];
+    }
+} catch (Exception $e) {}
+
+// 3. Bizden Hikayeler
+try {
+    $q = $db->query("SELECT * FROM hikayeler WHERE durum=1 ORDER BY id DESC LIMIT 10");
+    while ($r = $q->fetch(PDO::FETCH_ASSOC)) {
+        $resim = !empty($r['yazar_resim']) ? $base . 'assets/images/' . basename($r['yazar_resim']) : $base . 'assets/images/ust_banner.png';
+        $data['hikayeler'][] = [
+            'id' => $r['id'],
+            'baslik' => $r['baslik'] ?? '',
+            'yazar' => $r['yazar_adi'] ?? 'Köyümüzden',
+            'ozet' => html_entity_decode(mb_substr(strip_tags($r['icerik'] ?? ''), 0, 150, 'UTF-8'), ENT_QUOTES, 'UTF-8') . '...',
+            'icerik' => html_entity_decode(strip_tags($r['icerik'] ?? ''), ENT_QUOTES, 'UTF-8'),
+            'resim' => $resim
+        ];
+    }
+} catch (Exception $e) {}
+
+// 4. Son Fotograflar (Tablo adini otomatik bulur)
+foreach (['resimler', 'galeri', 'fotograflar', 'foto_galeri'] as $tablo) {
+    try {
+        $q = $db->query("SELECT * FROM $tablo ORDER BY id DESC LIMIT 12");
+        if ($q) {
+            while ($r = $q->fetch(PDO::FETCH_ASSOC)) {
+                $dosya = $r['resim_yolu'] ?? ($r['resim'] ?? ($r['dosya'] ?? ($r['foto'] ?? '')));
+                if ($dosya) {
+                    $data['galeri'][] = [
+                        'baslik' => $r['baslik'] ?? ($r['aciklama'] ?? 'Köyümüzden Manzaralar'),
+                        'resim' => $base . 'assets/images/' . basename($dosya)
+                    ];
+                }
+            }
+            if (!empty($data['galeri'])) break;
+        }
+    } catch (Exception $e) {}
+}
+
+echo json_encode($data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
